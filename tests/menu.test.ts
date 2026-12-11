@@ -24,3 +24,9 @@ test('table credentials are opaque and hashable',()=>{
  assert.notEqual(token,issue())
  assert.equal(digest(token).length,64)
 })
+
+test('table numbers support printed zeroes and Gujarati digits', async()=>{
+ const {tableNumber}=await import('../packages/shared/index.ts')
+ for(const x of ['02','૦૨',2,' 2 '])assert.equal(tableNumber(x),2)
+ for(const x of ['0','10000','2.5','-1','Table 2',null])assert.equal(tableNumber(x),null)
+})

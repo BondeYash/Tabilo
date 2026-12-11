@@ -1,4 +1,5 @@
 import type {Express,Request} from 'express'
+import {tableNumber} from '@tabilo/shared'
 import {Prisma,type PrismaClient} from '@prisma/client'
 import {issue,valid,digest} from './tokens.ts'
 import {hashPassword,checkPassword,loginLimiter,temporaryPassword,usernamePattern} from './accounts.ts'
@@ -63,9 +64,9 @@ export function operatorRoutes(app:Express,db:PrismaClient,origin:string){
   const id=String(req.params.tenant)
   const restaurant=await db.tenant.findUnique({where:{id},select:{id:true,name:true,
    items:{orderBy:{sourceRow:'asc'},select:{sourceRow:true,english:true,gujarati:true,category:true,serving:true,available:true,pricePaise:true}},
-   branches:{orderBy:{id:'asc'},select:{id:true,tables:{orderBy:{label:'asc'},select:{label:true,active:true}},staff:{where:{username:{not:null}},select:staffView,orderBy:{username:'asc'}}}}}})
+   branches:{orderBy:{id:'asc'},select:{id:true,guestQrHash:true,tables:{orderBy:[{number:'asc'},{label:'asc'}],select:{label:true,number:true,active:true}},staff:{where:{username:{not:null}},select:staffView,orderBy:{username:'asc'}}}}}})
   if(!restaurant){res.sendStatus(404);return}
-  res.json(restaurant)
+  res.json({...restaurant,branches:restaurant.branches.map(({guestQrHash,...branch})=>({...branch,hasLocationQr:!!guestQrHash}))})
  })
  app.patch(path+'/restaurants/:tenant',async(req,res)=>{
   const name=str(req.body?.name,100)
@@ -99,29 +100,40 @@ export function operatorRoutes(app:Express,db:PrismaClient,origin:string){
   const r=await db.menuItem.updateMany({where:{tenantId,sourceRow},data})
   res.sendStatus(r.count?204:404)
  })
- app.post(path+'/restaurants/:tenant/branches/:branch/tables',async(req,res)=>{
-  const tenantId=String(req.params.tenant),branchId=String(req.params.branch),label=str(req.body?.label,64)
-  if(!label){res.sendStatus(400);return}
-  if(!await db.branch.findUnique({where:{tenantId_id:{tenantId,id:branchId}},select:{id:true}})){res.sendStatus(404);return}
+ app.post(path+'/restaurants/:tenant/branches/:branch/location-qr',async(req,res)=>{
+  const tenantId=String(req.params.tenant),id=String(req.params.branch)
+  const rotate=req.body?.rotate===true
+  const branch=await db.branch.findUnique({where:{tenantId_id:{tenantId,id}},select:{guestQrHash:true}})
+  if(!branch){res.sendStatus(404);return}
+  if(branch.guestQrHash&&!rotate){res.sendStatus(409);return}
   const token=issue()
+  const updated=await db.branch.updateMany({where:{tenantId,id,guestQrHash:branch.guestQrHash},data:{guestQrHash:digest(token)}})
+  if(!updated.count){res.sendStatus(409);return}
+  res.status(201).json({url:origin+'/menu#location='+token})
+ })
+ app.post(path+'/restaurants/:tenant/branches/:branch/tables',async(req,res)=>{
+  const tenantId=String(req.params.tenant),branchId=String(req.params.branch),number=tableNumber(req.body?.number)
+  if(number===null){res.sendStatus(400);return}
+  const label='Table '+number
+  if(!await db.branch.findUnique({where:{tenantId_id:{tenantId,id:branchId}},select:{id:true}})){res.sendStatus(404);return}
   try{
-   await db.diningTable.create({data:{tenantId,branchId,label,qrHash:digest(token)}})
-   res.status(201).json({url:origin+'/menu#'+token})
+   await db.diningTable.create({data:{tenantId,branchId,label,number,qrHash:digest(issue())}})
+   res.sendStatus(201)
   }catch(e){if(collision(e))res.sendStatus(409);else throw e}
  })
  app.patch(path+'/restaurants/:tenant/branches/:branch/tables/:label',async(req,res)=>{
   const tenantId=String(req.params.tenant),branchId=String(req.params.branch),label=String(req.params.label)
-  const {active,rotate}=req.body??{}
-  if(typeof active!=='boolean'&&rotate!==true){res.sendStatus(400);return}
-  const token=rotate===true?issue():null
-  const r=await db.$transaction(async tx=>{
-   const r=await tx.diningTable.updateMany({where:{tenantId,branchId,label},data:{...(token?{qrHash:digest(token)}:{}),...(typeof active==='boolean'?{active}:{})}})
-   if(r.count&&(token||active===false))await tx.tableSession.deleteMany({where:{tenantId,branchId,tableLabel:label}})
-   return r.count
-  })
-  if(!r){res.sendStatus(404);return}
-  if(token){res.json({url:origin+'/menu#'+token});return}
-  res.sendStatus(204)
+  const {active,number:rawNumber}=req.body??{}
+  const number=tableNumber(rawNumber)
+  if((rawNumber!==undefined&&number===null)||(typeof active!=='boolean'&&number===null)){res.sendStatus(400);return}
+  try{
+   const r=await db.$transaction(async tx=>{
+    const changed=await tx.diningTable.updateMany({where:{tenantId,branchId,label,...(number!==null?{number:null}:{})},data:{...(number!==null?{number}:{}),...(typeof active==='boolean'?{active}:{})}})
+    if(changed.count&&(active===false||number!==null))await tx.tableSession.deleteMany({where:{tenantId,branchId,tableLabel:label}})
+    return changed.count
+   })
+   res.sendStatus(r?204:404)
+  }catch(e){if(collision(e))res.sendStatus(409);else throw e}
  })
  app.post(path+'/restaurants/:tenant/branches/:branch/staff',async(req,res)=>{
   const tenantId=String(req.params.tenant),branchId=String(req.params.branch),username=req.body?.username

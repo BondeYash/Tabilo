@@ -72,3 +72,12 @@ body:has(.ordering.guest){background:#f7f8f4;color:#17251e}
 @media(min-width:1100px){.ordering .cart-dock{background:#fff}}
 @media(max-width:410px){.ordering .cart-line{gap:.35rem}.ordering .bill-controls{margin-top:.2rem}}
 @media(max-width:349px){.ordering .order-hero{min-height:5.8rem}.ordering .order-hero h1{font-size:1.75rem}.ordering .hero-gu{display:none}.ordering .cart-line .dish-photo{width:2.5rem}}
+.ordering.table-entry{max-width:30rem;margin:0 auto}
+.table-entry-card{background:#fff;border:1px solid var(--rule);border-radius:18px;box-shadow:0 8px 26px #17251e0a;padding:clamp(1rem,5vw,1.8rem);margin:1rem 0}
+.table-entry-card h1{margin:.25rem 0 0;font:800 clamp(1.8rem,6.5vw,2.8rem)/1.1 var(--font-ui);letter-spacing:-.055em}
+.table-entry-card p{color:#405349;margin:.45rem 0 1rem}
+.table-entry-card .eyebrow{color:#28543e;margin:0}
+.table-entry-card label span{margin-left:.35rem;font-size:.85rem;color:#405349}
+.table-entry-card input{font-size:1.15rem;font-weight:700;min-height:50px;border-color:#aebcaf;border-radius:10px;margin:.35rem 0 .75rem}
+.table-entry-card button{width:100%;margin-bottom:.7rem}.table-entry-card small{display:block;color:#4c5b50}
+.ordering button.change-table{background:none;color:#254535;text-decoration:underline;text-underline-offset:3px;font-size:.74rem;min-height:44px;margin-bottom:-.5rem;padding:0 .2rem}

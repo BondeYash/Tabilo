@@ -85,8 +85,8 @@ export function staffRoutes(app:Express,server:HttpServer,db:PrismaClient,origin
  app.get(path+'/orders',async(_req,res)=>{
   const {tenantId,branchId}=res.locals.member
   const orders=await db.guestOrder.findMany({where:{tenantId,branchId,status:{in:Object.keys(transitions)}},orderBy:[{createdAt:'asc'},{reference:'asc'}],
-   select:{reference:true,createdAt:true,tableLabel:true,status:true,version:true,totalPaise:true,lines:true}})
-  res.json(orders)
+   select:{reference:true,createdAt:true,tableLabel:true,status:true,version:true,totalPaise:true,lines:true,table:{select:{number:true}}}})
+  res.json(orders.map(({table,...order})=>({...order,tableNumber:table.number})))
  })
  app.patch(path+'/orders/:ref/status',async(req,res)=>{
   const {tenantId,branchId,id}=res.locals.member

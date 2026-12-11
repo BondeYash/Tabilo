@@ -4,7 +4,7 @@ import {readFile,mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
 import {PrismaClient} from '@prisma/client'
 const origin='http://127.0.0.1:4310',operator=origin+'/api/v1/operator',staff=origin+'/api/v1/staff'
-const tenant='optest-'+randomBytes(4).toString('hex'),branch='main',table='Table 03',username=tenant+'.kitchen'
+const tenant='optest-'+randomBytes(4).toString('hex'),branch='main',table='Table 3',username=tenant+'.kitchen'
 const [operatorID,operatorPassword]=(await readFile('.local/operator-login','utf8')).trim().split('\n')
 const db=new PrismaClient(),browser=await chromium.launch({channel:'chrome',chromiumSandbox:true})
 const page=await browser.newPage({viewport:{width:1280,height:900}})
@@ -35,12 +35,28 @@ try{
  await page.getByText('Dish saved.',{exact:true}).waitFor()
  const controls=page.getByLabel('Restaurant tools')
  await controls.getByRole('button',{name:'Tables & QR'}).click()
- await page.getByLabel('Table label').fill(table)
- await page.getByRole('button',{name:'Create table & QR'}).click()
- await page.getByRole('img',{name:'Ordering QR code for '+table}).waitFor()
- const url=await page.getByRole('link',{name:'Open menu'}).getAttribute('href')
- assert.ok(url?.startsWith(origin+'/menu#'))
+ for(const number of ['3','7']){
+  await page.getByLabel('Table number',{exact:true}).fill(number)
+  await page.getByRole('button',{name:'Add table'}).click()
+  await page.getByText('Table '+number,{exact:true}).waitFor()
+ }
+ await page.getByRole('button',{name:'Create location QR'}).click()
+ await page.getByRole('img',{name:/Ordering QR code for Sample Ember Bistro/}).waitFor()
+ const url=await page.getByRole('link',{name:'Open guest link'}).getAttribute('href')
+ assert.ok(url?.startsWith(origin+'/menu#location='))
  await guest.goto(url)
+ const enterTable=async(p,value)=>{
+  await p.getByRole('textbox',{name:/Table number/}).fill(value)
+  await p.getByRole('button',{name:'Open menu'}).click()
+ }
+ await enterTable(guest,'99')
+ await guest.getByText(/That table number isn’t available/).waitFor()
+ await enterTable(guest,'૦૩')
+ await guest.getByText(table,{exact:true}).waitFor()
+ const otherGuest=await browser.newPage({viewport:{width:390,height:844}})
+ await otherGuest.goto(url)
+ await enterTable(otherGuest,'7')
+ await otherGuest.getByText('Table 7',{exact:true}).waitFor()
  await guest.getByRole('heading',{name:'Demo lemon rice'}).waitFor()
  await guest.getByText('₹225',{exact:true}).waitFor()
  assert.equal(await guest.locator('.dish-card img').count(),0)
@@ -62,6 +78,18 @@ try{
  await guest.getByRole('heading',{name:'Order received'}).waitFor()
  await kitchen.getByRole('button',{name:'Acknowledge'}).click()
  await kitchen.getByText('Acknowledged',{exact:true}).waitFor()
+ for(const action of ['Add Demo lemon rice','View cart','Place order'])await otherGuest.getByRole('button',{name:new RegExp(action)}).click()
+ await otherGuest.getByRole('heading',{name:'Order received'}).waitFor()
+ await kitchen.locator('article').filter({hasText:'Table 7'}).getByRole('button',{name:'Acknowledge'}).waitFor()
+ await controls.getByRole('button',{name:'Tables & QR'}).click()
+ page.once('dialog',dialog=>dialog.accept())
+ await page.locator('.op-row').filter({hasText:'Table 7'}).getByRole('button',{name:'Pause'}).click()
+ await page.getByText('Table paused.',{exact:true}).waitFor()
+ await otherGuest.goto(url)
+ await enterTable(otherGuest,'7')
+ await otherGuest.getByText(/That table number isn’t available/).waitFor()
+ await controls.getByRole('button',{name:'Staff accounts'}).click()
+
  page.once('dialog',dialog=>dialog.accept())
  await page.getByRole('button',{name:'Reset password'}).click()
  const newPassword=await page.locator('.op-result code').innerText()
@@ -76,11 +104,12 @@ try{
  assert.equal((await kitchen.request.post(staff+'/session',{headers:{Origin:origin},data:{username,password:newPassword}})).status(),401)
  await controls.getByRole('button',{name:'Tables & QR'}).click()
  page.once('dialog',dialog=>dialog.accept())
- await page.getByRole('button',{name:'Replace QR'}).click()
- await page.getByRole('link',{name:'Open menu'}).waitFor()
- assert.notEqual(await page.getByRole('link',{name:'Open menu'}).getAttribute('href'),url)
+ await page.getByRole('button',{name:'Replace location QR'}).click()
+ await page.getByRole('link',{name:'Open guest link'}).waitFor()
+ assert.notEqual(await page.getByRole('link',{name:'Open guest link'}).getAttribute('href'),url)
  await guest.goto(url)
- await guest.getByText(/table link is invalid/).waitFor()
+ await enterTable(guest,'3')
+ await guest.getByText(/restaurant QR is no longer active/).waitFor()
  await controls.getByRole('button',{name:'Menu',exact:true}).click()
  await mkdir('.local/previews',{recursive:true})
  await page.screenshot({path:'.local/previews/Tabilo-Operator.png',animations:'disabled'})
@@ -89,7 +118,7 @@ try{
  await page.getByRole('button',{name:'Sign out'}).click()
  await page.getByRole('heading',{name:'Operator sign-in'}).waitFor()
  assert.equal((await page.request.get(operator+'/restaurants')).status(),401)
- console.log('PASS: operator onboarding, edit price, tenant-specific menu, rotate QR, staff password login, live order and staff role separation, reset and disable, operator logout, mobile reflow')
+ console.log('PASS: operator onboarding, edit price, tenant-specific menu, one QR for two tables, invalid and paused table rejection, QR replacement, staff password login, live order and staff role separation, reset and disable, operator logout, mobile reflow')
 }finally{
  await browser.close()
  await db.$transaction([

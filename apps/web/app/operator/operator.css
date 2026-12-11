@@ -42,3 +42,5 @@ main:has(.operator){max-width:90rem;padding:0 clamp(.85rem,3vw,2.5rem) 3rem}
 .op-gate{min-height:95vh;display:grid;place-items:center}.op-gate .op-card{width:min(100%,29rem);padding:1.4rem 1.65rem}.op-gate .op-label{margin-top:.9rem}
 @media(max-width:720px){.op-layout{grid-template-columns:1fr}.op-sidebar nav{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}}
 @media(max-width:480px){.op-form,.op-row{grid-template-columns:1fr 1fr}.op-nav strong{font-size:.8rem}.op-row>div:first-child{grid-column:1/-1}}
+
+.op-location{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.9rem;background:#edf4ec;border:1px solid var(--op-line);border-radius:10px;margin:1rem 0}.op-location p{margin:0;color:var(--op-sub);font-size:.86rem}

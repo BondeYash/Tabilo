@@ -5,7 +5,7 @@ import {priceLabel,transitions} from '@tabilo/shared'
 import './kitchen.css'
 
 const base='/api/v1/staff'
-type Order={reference:string;createdAt:string;tableLabel:string;status:string;version:number;totalPaise:number;
+type Order={reference:string;createdAt:string;tableLabel:string;tableNumber?:number|null;status:string;version:number;totalPaise:number;
  lines:{sourceRow:number;name:string;gujarati?:string;category?:string;unitPaise:number;quantity:number}[]}
 const actions:Record<string,string>={ACCEPTED:'Acknowledge',PREPARING:'Start preparing',READY:'Mark ready',COMPLETED:'Complete',REJECTED:'Reject',CANCELLED:'Cancel'}
 const lanes=[
@@ -104,7 +104,7 @@ export default function StaffQueue(){
    <div className="kitchen-tickets">
    {!lane.tickets.length&&<p className="lane-empty">{lane.empty}</p>}
    {lane.tickets.map(order=><article className="kitchen-ticket" key={order.reference}>
-    <div className="ticket-head"><div><span className="ticket-label">Dine-in</span><h3>{order.tableLabel}</h3></div>
+    <div className="ticket-head"><div><span className="ticket-label">Dine-in</span><h3>{order.tableNumber!=null?'Table '+order.tableNumber:order.tableLabel}</h3></div>
      <div className="ticket-when"><time dateTime={order.createdAt} title={new Date(order.createdAt).toLocaleString()}>{elapsed(order.createdAt,now)}</time><span className="ticket-status">{statusLabels[order.status]??order.status}</span></div>
     </div>
     <p className="ticket-ref">Ref <span>{order.reference}</span></p>

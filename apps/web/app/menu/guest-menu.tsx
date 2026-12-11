@@ -3,11 +3,11 @@ import {DishPhoto} from './dish-photo'
 import {useEffect,useState,useRef} from 'react'
 import './ordering.css'
 import {matches,priceLabel,type MenuItem,type OrderLine} from '@tabilo/shared'
-export type Menu={table:string;session:string;items:MenuItem[];demoImages?:boolean}
+export type Menu={table:string;tableNumber?:number|null;session:string;items:MenuItem[];demoImages?:boolean}
 type Draft={lines:OrderLine[];key:string;pending:boolean;receipt?:{reference:string;totalPaise:number}}
 function empty():Draft{return {lines:[],key:crypto.randomUUID(),pending:false}}
 
-export function GuestMenu({initial,photos}:{initial:Menu;photos:number[]}){
+export function GuestMenu({initial,photos,onChangeTable}:{initial:Menu;photos:number[];onChangeTable?:()=>void}){
  const storage='cart:'+initial.session
  const [draft,setDraft]=useState<Draft>(()=>JSON.parse(sessionStorage.getItem(storage)||'null')??empty())
  const [menu,setMenu]=useState(initial),[review,setReview]=useState(draft.pending),[query,setQuery]=useState('')
@@ -57,7 +57,7 @@ export function GuestMenu({initial,photos}:{initial:Menu;photos:number[]}){
  const total=draft.lines.reduce((n,l)=>n+l.quantity*l.expectedPaise,0)
  const items=menu.items.filter(i=>matches(i,query)&&(category==='All dishes'||category===i.category))
  const itemCount=count+' '+(count===1?'item':'items')
- const brand=<div className="mast"><span className="wordmark">tabilo<span>.</span></span><div className="table-context"><span>Dining in</span><strong className="table-tag">{menu.table}</strong></div></div>
+ const brand=<div className="mast"><span className="wordmark">tabilo<span>.</span></span><div className="table-context"><span>Dining in</span><strong className="table-tag">{onChangeTable&&menu.tableNumber!=null?'Table '+menu.tableNumber:menu.table}</strong>{view==='browse'&&onChangeTable&&<button className="change-table" onClick={onChangeTable}>Change table</button>}</div></div>
  const flow=<div className="order-steps" aria-label="Order progress">{[['browse','Browse'],['review','Review'],['received','Confirmed']].map(([step,label],i)=><span key={step} aria-current={view===step?'step':undefined}><b aria-hidden="true">{i+1}</b>{label}</span>)}</div>
  if(draft.receipt)return <div className="guest ordering checkout">{brand}{flow}
   <div className="receipt"><div className="seal" aria-hidden="true">✓</div><h1 tabIndex={-1} ref={heading}>Order received</h1><p className="receipt-intro">Your order was sent to the kitchen.</p>

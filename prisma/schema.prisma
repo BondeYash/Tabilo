@@ -14,6 +14,7 @@ model Tenant {
 model Branch {
   tenantId String
   id String
+  guestQrHash String? @unique
   tenant Tenant @relation(fields:[tenantId], references:[id])
   staff StaffMember[]
   tables DiningTable[]
@@ -23,12 +24,14 @@ model DiningTable {
   tenantId String
   branchId String
   label String
+  number Int?
   qrHash String @unique
   active Boolean @default(true)
   branch Branch @relation(fields:[tenantId,branchId],references:[tenantId,id])
   orders GuestOrder[]
   sessions TableSession[]
   @@id([tenantId,branchId,label])
+  @@unique([tenantId,branchId,number])
 }
 model TableSession {
   hash String @id

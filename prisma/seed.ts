@@ -14,9 +14,9 @@ async function seed(){
   const rows:Record<string,string>[]=parse(await readFile('data/menu-audit.csv'),{columns:true,skip_empty_lines:true})
   if(rows.length!==38 || rows.filter(r=>r.variant_or_price_note==='As Per Size').length!==2) throw Error('Unexpected audit counts')
   await db.$transaction(async tx=>{
-   await tx.tenant.upsert({where:{id:tenantId},create:{id:tenantId},update:{}})
+   await tx.tenant.upsert({where:{id:tenantId},create:{id:tenantId,name:'Demo restaurant'},update:{}})
    await tx.branch.upsert({where:{tenantId_id:{tenantId,id:branchId}},create:{tenantId,id:branchId},update:{}})
-   await tx.diningTable.upsert({where:{tenantId_branchId_label:{tenantId,branchId,label}},create:{tenantId,branchId,label,qrHash:digest(token)},update:{qrHash:digest(token)}})
+   await tx.diningTable.upsert({where:{tenantId_branchId_label:{tenantId,branchId,label}},create:{tenantId,branchId,label,number:1,qrHash:digest(token)},update:{qrHash:digest(token)}})
    for(const row of rows){
     const sourceRow=Number(row.index), quote=row.variant_or_price_note==='As Per Size'
     if(!quote && !/^\d+(\.0+)?$/.test(row.price_inr)) throw Error('Invalid fixed price')
