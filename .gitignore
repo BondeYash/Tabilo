@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-build/
 .env
 .local/
 *.tsbuildinfo
@@ -13,3 +14,4 @@ test-results/
 apps/web/public/images/menu/dishes/
 # Unused exploratory photo with no attribution in the current credit manifest.
 apps/web/public/images/menu/samples/fish.webp
+.neon

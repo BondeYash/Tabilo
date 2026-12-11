@@ -50,4 +50,4 @@ app.get('/api/v1/menu',async(req,res)=>{
 const notify=staffRoutes(app,server,db,origin.origin)
 operatorRoutes(app,db,origin.origin)
 app.post('/api/v1/orders',orderRoute(db,origin.origin,notify))
-server.listen(4100,'127.0.0.1')
+server.listen(Number(process.env.API_PORT || 4100),'127.0.0.1',()=>console.log('Tabilo API listening on loopback'))

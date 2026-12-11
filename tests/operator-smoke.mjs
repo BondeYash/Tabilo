@@ -3,9 +3,9 @@ import {randomBytes} from 'node:crypto'
 import {readFile,mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
 import {PrismaClient} from '@prisma/client'
-const origin='http://127.0.0.1:4310',operator=origin+'/api/v1/operator',staff=origin+'/api/v1/staff'
+const origin=process.env.TABILO_SMOKE_ORIGIN || 'http://127.0.0.1:4310',operator=origin+'/api/v1/operator',staff=origin+'/api/v1/staff'
 const tenant='optest-'+randomBytes(4).toString('hex'),branch='main',table='Table 3',username=tenant+'.kitchen'
-const [operatorID,operatorPassword]=(await readFile('.local/operator-login','utf8')).trim().split('\n')
+const [operatorID,operatorPassword]=(await readFile(process.env.TABILO_OPERATOR_LOGIN_FILE || '.local/operator-login','utf8')).trim().split('\n')
 const db=new PrismaClient(),browser=await chromium.launch({channel:'chrome',chromiumSandbox:true})
 const page=await browser.newPage({viewport:{width:1280,height:900}})
 const guest=await browser.newPage({viewport:{width:390,height:844}})

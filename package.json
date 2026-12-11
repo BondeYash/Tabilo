@@ -11,7 +11,9 @@
     "setup": "prisma generate && prisma db push && node --env-file=.env --import tsx prisma/seed.ts",
     "lint": "eslint apps packages prisma",
     "typecheck": "tsc -p apps/api && tsc -p apps/web",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "build": "prisma generate && npm run typecheck && npm run build -w @tabilo/web",
+    "start": "concurrently -k \"npm run start -w @tabilo/api\" \"npm run start -w @tabilo/web\""
   },
   "devDependencies": {
     "@types/express": "5.0.5",
@@ -28,6 +30,8 @@
     "typescript-eslint": "8.48.0"
   },
   "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
     "@prisma/client": "6.19.3",
     "csv-parse": "6.1.0",
     "qrcode": "1.5.4"

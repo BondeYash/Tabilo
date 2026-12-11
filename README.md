@@ -60,3 +60,28 @@ The console is a local pilot, not a public SaaS deployment. The demonstration ph
 In **Operator console → Tables & QR**, select the branch, add the numbers printed on its tables, then create and download one location QR. Guests enter the table number before ordering; unknown or paused table numbers are rejected in that branch. A new scan or a table change creates a distinct table session. Previously printed table-specific links still resolve for the existing demo, but the operator console no longer issues them. Replacing a location QR stops new scans of the old code. Existing checkout sessions are not interrupted by replacement.
 
 For an existing operator-enabled development database, apply `npx prisma db execute --schema prisma/schema.prisma --file prisma/location-qr-upgrade.sql` once, then `npx prisma generate` and restart the apps. Unambiguous old table labels such as “Table 03” are mapped to number 3. Assign a number on the operator screen for any old table that remains unnumbered. A fresh database can use the normal setup. To prepare the HP-only demo without changing the menu, run `node --env-file=.env --import tsx prisma/location-demo.ts`, then open `.local/location-demo-url` and enter table 1. The generated local QR cannot be scanned from a separate phone because the demo uses loopback.
+
+## Hosted demo: Neon + a single Render Web Service
+
+Use a fresh Neon database. Keep the connection strings out of Git and of browser
+configuration. The long-running Express API uses the existing Prisma PostgreSQL
+client and the pooled connection for application traffic.
+
+1. Apply the checked-in schema once to the fresh target with the **direct**
+   Neon connection: set `DATABASE_URL` to the direct URL in your terminal
+   environment and run `npx prisma migrate deploy` from the repository root.
+   Existing local databases created with `npm run setup` do not need this step;
+   do not apply the initial migration to them without baselining.
+2. Create an operator on the target: point `DATABASE_URL` at Neon and run
+   `TABILO_OPERATOR_LOGIN_FILE=.local/neon-operator-login node --import tsx prisma/operator-demo.ts`.
+   Keep this file private. Use the operator panel to set up the demo restaurant,
+   menu and staff. Do not import live customer data into a demo.
+3. On Render, create one **Node Web Service**. Use the repository root, build
+   command `npm ci --include=dev && npm run build`, and start command
+   `npm start`. Set `DATABASE_URL` to the **pooled** URL,
+   `WEB_ORIGIN` to the exact HTTPS service origin without a trailing slash,
+   and `BIND_HOST=0.0.0.0`. Render supplies `PORT`. Leave `API_PORT` unset;
+   the API runs on loopback port 4100 behind Next.js.
+4. From the Render URL, verify `/operator`, `/staff`, and an order placed
+   from a QR generated on that deployment. The Free service may sleep after
+   inactivity; use it for demos, not live customer orders.
