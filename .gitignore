@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env
+.local/
+*.tsbuildinfo
+.env.*
+!.env.example
+*.log
+coverage/
+playwright-report/
+test-results/
+# Local restaurant photography requires a separate publish decision.
+apps/web/public/images/menu/dishes/
+# Unused exploratory photo with no attribution in the current credit manifest.
+apps/web/public/images/menu/samples/fish.webp

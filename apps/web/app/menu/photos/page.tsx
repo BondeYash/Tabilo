@@ -1,0 +1,2 @@
+import credits from '../../../public/images/menu/samples/credits.json'
+export default function Credits(){return <><h1>Sample photography</h1><p>Illustrative photographs for the Tabilo demo. Images are resized, converted to WebP, and cropped in the menu.</p>{credits.map(p=><section key={p.slug}><h2>{p.slug}</h2><p>{p.author} · <a href={p.source}>Original photograph</a> · <a href={p.terms||p.source}>{p.license}</a></p></section>)}</>}

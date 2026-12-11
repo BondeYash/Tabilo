@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model Tenant {
+  id String @id
+  branches Branch[]
+  items MenuItem[]
+}
+model Branch {
+  tenantId String
+  id String
+  tenant Tenant @relation(fields:[tenantId], references:[id])
+  staff StaffMember[]
+  tables DiningTable[]
+  @@id([tenantId,id])
+}
+model DiningTable {
+  tenantId String
+  branchId String
+  label String
+  qrHash String @unique
+  active Boolean @default(true)
+  branch Branch @relation(fields:[tenantId,branchId],references:[tenantId,id])
+  orders GuestOrder[]
+  sessions TableSession[]
+  @@id([tenantId,branchId,label])
+}
+model TableSession {
+  hash String @id
+  expires DateTime
+  tenantId String
+  branchId String
+  tableLabel String
+  table DiningTable @relation(fields:[tenantId,branchId,tableLabel],references:[tenantId,branchId,label])
+  @@index([expires])
+}
+model MenuItem {
+  tenantId String
+  sourceRow Int
+  category String
+  english String
+  gujarati String
+  serving String
+  available Boolean @default(true)
+  pricePaise Int?
+  currency String @default("INR")
+  reviewNote String
+  variantNote String
+  tenant Tenant @relation(fields:[tenantId],references:[id])
+  @@id([tenantId,sourceRow])
+}
+
+model GuestOrder {
+  reference String @id @default(uuid())
+  tenantId String
+  branchId String
+  tableLabel String
+  table DiningTable @relation(fields:[tenantId,branchId,tableLabel], references:[tenantId,branchId,label])
+  sessionHash String
+  retryKey String
+  fingerprint String
+  version Int @default(0)
+  history OrderChange[]
+  status String @default("PENDING")
+  currency String @default("INR")
+  totalPaise Int
+  lines Json
+  createdAt DateTime @default(now())
+  @@unique([sessionHash,retryKey])
+  @@index([tenantId,branchId,createdAt])
+}
+
+model StaffMember {
+  id String @id @default(uuid())
+  keyHash String @unique
+  tenantId String
+  branchId String
+  active Boolean @default(true)
+  branch Branch @relation(fields:[tenantId,branchId],references:[tenantId,id])
+  sessions StaffSession[]
+}
+model StaffSession {
+  hash String @id
+  memberId String
+  member StaffMember @relation(fields:[memberId],references:[id],onDelete:Cascade)
+  expires DateTime
+}
+model OrderChange {
+  reference String
+  version Int
+  order GuestOrder @relation(fields:[reference],references:[reference],onDelete:Cascade)
+  memberId String
+  status String
+  reason String?
+  createdAt DateTime @default(now())
+  @@id([reference,version])
+}

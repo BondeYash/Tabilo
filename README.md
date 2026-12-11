@@ -1,0 +1,49 @@
+# Tabilo · local table menu pilot
+One demo branch and table. Next.js App Router serves the guest menu. Express resolves the QR and reads PostgreSQL through Prisma. The npm workspaces share the menu contract and formatting.
+
+## Run on the HP
+Use Node 22.22.2 and npm 10.9.7. From this directory run `npm ci` (use `npm install` if preparing the initial lockfile). Copy `.env.example` to `.env`. Point DATABASE_URL at a dedicated local PostgreSQL database owned by the development user. Run `npm run setup` to generate the Prisma client, synchronize the demo schema and upsert the draft menu. Repeat setup to refresh the same fixture. Use only a development database for db push.
+
+Run `npm run dev`, then open the full URL in `.local/demo-url` on this HP. The equivalent QR image is `.local/demo-table.png`. Localhost addresses point to the device opening the link. The default development servers bind to loopback. The token stays in the fragment until exchanged via POST for a two-hour HttpOnly cookie. Keep both fixture files private. Set WEB_ORIGIN to the exact browser origin.
+
+Search by English, printed Gujarati or category. The draft CSV is the parsed Library audit, with row indices and review flags preserved. Missing translations stay blank. Size-dependent items say “Ask staff”. Fry/Gravy names follow the audit and have no selectable options. The fixture is for review only.
+
+Run `npm run lint`, `npm run typecheck`, and `npm test`.
+
+## Open the existing HP demo
+From /home/empiric/Documents/Work/Tabilo, run the following to open the private table link in your default browser while the servers are running.
+
+```sh
+xdg-open "$(cat .local/demo-url)"
+```
+
+The frontend uses 127.0.0.1:4310 and the API uses 127.0.0.1:4100. To restart on this HP, run the following from the repository root. Keep the existing .env for this initialized database.
+
+```sh
+/usr/lib/postgresql/14/bin/pg_ctl -D .local/postgres status || /usr/lib/postgresql/14/bin/pg_ctl -D .local/postgres -l .local/postgres.log -o "-h 127.0.0.1 -p 55432 -k $PWD/.local" start
+npm run dev
+```
+
+With both servers running, run `node --env-file=.env tests/browser-smoke.mjs` for the local mobile Chrome check.
+
+## Guest orders
+The existing private QR opens the ordering menu. Add a fixed-price dish, open **View cart**, change quantities or remove a dish, and choose **Place order**. A receipt shows the reference and accepted INR total. A price change refreshes the cart and requires another explicit submission. The demo assumes fixed-price dishes are available until their database availability flag is turned off. Quote-only items cannot be ordered.
+
+For an existing local pilot database, stop the app, keep its .env and data directory, and run `npx prisma db push` from the root. This milestone adds the GuestOrder table and an availability column with a default on MenuItem. Restart with `npm run dev`. The upgrade needs no reseed or database reset.
+
+The API computes the order from the active guest session and its tenant's locked menu rows. Each pending order stores the dish name, unit price in paise, quantity, currency, total and table. The browser keeps the pending request in this tab across a refresh. The database enforces one result per guest session and retry key.
+
+With local Chrome, PostgreSQL and both servers running, use `node --env-file=.env tests/orders-smoke.mjs` for the checkout and API integration tests. They create and clean up an isolated synthetic restaurant.
+
+## Kitchen queue
+Open http://127.0.0.1:4310/staff on the HP. Paste the key from the owner-readable, Git-ignored .local/staff-key file into the sign-in field. For a fresh demo database, run the existing setup, then `node --env-file=.env --import tsx prisma/staff-demo.ts`. To upgrade the earlier guest pilot, run `npx prisma db push`, provision staff and restart both servers. Staff sessions expire after eight hours. Set StaffMember.active to false in the local database to revoke the membership.
+
+Acknowledge pending tickets and move them through preparing, ready and completed. Rejecting a pending ticket or cancelling before ready requires a reason. Terminal tickets leave the active queue. Version checks and transaction history record each successful status change. Socket.IO sends branch-scoped change notices over its HTTP polling transport through the existing local Next.js proxy. The queue reads an authenticated PostgreSQL snapshot on connect, reconnect, change, and every ten seconds.
+
+## Guest menu photography
+The local tiles use clearly marked, illustrative Commons photographs. Attribution, licenses and changes are listed on /menu/photos and in apps/web/public/images/menu/samples/credits.json. The banner uses the biryani sample. Missing images use a plate illustration. These images do not document the pilot restaurant's recipes or presentation.
+
+To supply the restaurant's own approved photo, save a landscape WebP as apps/web/public/images/menu/dishes/<sourceRow>.webp, using the numeric index from data/menu-audit.csv (0–37). Reload the QR menu. Each row has its own slot, including the two Mutton Mamna rows. A broken replacement falls back to the row's sample or plate. Use only photos licensed for this menu. The local preview binds to the HP's loopback interface.
+
+## Typography
+Inter Variable handles interface text, prices, and Latin dish names. Noto Sans Gujarati Variable handles Gujarati and is also part of the input fallback stack. Both are self-hosted through pinned Fontsource packages under the SIL Open Font License. Georgia is reserved for display headings.

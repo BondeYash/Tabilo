@@ -1,0 +1,49 @@
+:root{--font-ui:"Inter Variable","Noto Sans Gujarati Variable",system-ui,sans-serif;--font-display:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#242d23;font-family:var(--font-ui)}main{max-width:42rem;margin:auto;padding:2rem 1.2rem 4rem}header{border-bottom:2px solid #586647;margin-bottom:1.5rem}h1,h2{font-family:var(--font-display)}h1{font-size:3rem;margin:.4rem 0 1rem}h1 span{font-size:1.7rem;color:#526447}label{font-weight:600;display:block}input{width:100%;padding:.8rem 1rem;margin:.4rem 0 1rem;border:1px solid #79856f;border-radius:.4rem;background:white;font:inherit}ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid #d7d9c9;padding:1rem 0}li b{white-space:nowrap;color:#375430}small,li [lang=gu]{color:#515a4d}h2{margin-top:2rem}
+button{font:inherit;background:#375430;color:white;border:0;border-radius:.4rem;padding:.55rem .85rem;cursor:pointer}button:disabled{background:#ddd;color:#555;cursor:default}li button{display:block;margin-top:.4rem}.cart-link{position:sticky;top:.5rem;margin:0 0 1rem auto;display:block}.controls{display:flex;flex-wrap:wrap;gap:.5rem}.cart-line{padding:1rem 0;border-bottom:1px solid #ccc}strong{overflow-wrap:anywhere}
+
+/* Guest ordering */
+main:has(.guest){max-width:78rem;padding:0 clamp(.75rem,3vw,2.5rem)}
+body:has(.guest){background:#faf7ef;color:#23251e}
+.guest{font-size:1rem;line-height:1.5;--ink:#22251f;--spice:#9a391e;--paper:#fffdf7;--rule:#ded8c9;font-family:var(--font-ui);padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
+.guest button{min-height:44px;border-radius:.55rem;font-weight:650;background:var(--ink)}
+.guest button:focus-visible,.guest input:focus-visible{outline:3px solid #bd552c;outline-offset:2px}
+.mast{display:flex;align-items:center;justify-content:space-between;padding:13px 0}
+.wordmark{font:italic bold 2.35rem/.95 var(--font-display);letter-spacing:-.09em}.wordmark span,.menu-hero h1 span{color:#d87941}
+.table-tag{font-size:.875rem;font-weight:650;display:flex;align-items:center;gap:.45rem}
+.table-tag:before{content:'';width:.48rem;height:.48rem;border-radius:100%;background:var(--spice)}
+.menu-hero{background:#2d231a;background-image:linear-gradient(90deg,#231e18 8%,rgba(36,26,16,.88) 34%,rgba(36,26,16,.06) 78%),url('/images/menu/samples/biryani.webp');background-size:cover,75% auto;background-position:center,right 53%;background-repeat:no-repeat;border-radius:14px;color:#fff8e9;min-height:clamp(112px,17vw,198px);display:flex;align-items:center;padding:1rem clamp(1.25rem,4vw,3.25rem)}
+.menu-hero h1{margin:0;font:normal clamp(2.7rem,6.4vw,5.7rem)/1.03 var(--font-display);letter-spacing:-.065em}.menu-hero h1 span{font:inherit}.menu-hero [lang=gu]{font-size:1.05rem;color:#fbe1bb}
+.menu-tools{position:sticky;top:0;z-index:3;background:#faf7ef;padding:.75rem 0 .45rem;border-bottom:1px solid var(--rule)}
+.search-field{display:flex;align-items:center;gap:.5rem;border:1px solid #bdb7a8;border-radius:9px;padding:0 .8rem;background:var(--paper)}
+.search-field>span{font:1.7rem var(--font-display)}.search-field input{margin:0;border:0;padding:.6rem .2rem;min-height:44px;background:transparent;font-size:1rem;color:var(--ink)}
+.filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:.45rem 0 .1rem;overscroll-behavior-inline:contain}
+.filters button{flex:none;min-height:44px;padding:.35rem .85rem;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:100px;font-size:.875rem}
+.filters button[aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;margin:1rem 0 .75rem}.section-title h2{font:normal clamp(1.55rem,3.8vw,2.35rem)/1.15 var(--font-display);letter-spacing:-.05em;margin:0}.section-title small{color:#5c5a4c}
+.dish-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.65rem,1.6vw,1.4rem)}
+.dish-card{display:flex;flex-direction:column;justify-content:flex-start;gap:0;border:1px solid var(--rule);background:var(--paper);border-radius:12px;overflow:hidden;padding:0;min-width:0}
+.dish-photo{position:relative;aspect-ratio:1.58;overflow:hidden;background:#e6d8bb}.dish-photo img{width:100%;height:100%;object-fit:cover}
+.photo-note{position:absolute;bottom:6px;left:6px;background:#28261fe3;color:#fff9ef;padding:.16rem .38rem;border-radius:4px;font-size:.6875rem;line-height:1.4}
+.no-photo{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#ede4cc 0 5px,#efe8d6 5px 8px)}
+.plate{width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f8f0dc 0 50%,#d6c8a8 52%,#fff9e8 55% 65%,#c4b798 67%);box-shadow:3px 5px 9px #69563738}
+.dish-info{flex:1;display:flex;flex-direction:column;gap:.22rem;padding:clamp(.65rem,1.25vw,1rem)}
+.guest .category{font-size:.6875rem;text-transform:uppercase;letter-spacing:.075em;font-weight:750;color:#85391e}
+.dish-info h3{margin:0;font:700 clamp(1.125rem,1.6vw,1.375rem)/1.25 var(--font-ui);letter-spacing:-.025em;overflow-wrap:anywhere}
+[lang=gu]{font-family:"Noto Sans Gujarati Variable",system-ui,sans-serif}.dish-info [lang=gu]{line-height:1.55;color:#514f43;font-size:1rem;overflow-wrap:anywhere}.dish-info>small:not(.category){color:#686450;font-size:.8125rem}
+.dish-actions{display:flex;align-items:center;justify-content:space-between;gap:.3rem;flex-wrap:wrap;padding-top:.65rem;margin-top:auto}
+.dish-actions b{color:var(--ink);font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.dish-actions button{display:inline-flex;align-items:center;justify-content:center;margin:0;background:#f7e8d8;color:var(--spice);border:1px solid #d4bba6;padding:.25rem .65rem;min-height:44px;font-size:.875rem;max-width:100%}
+.dish-actions button:disabled{color:#655f54;background:#efeadf;border-color:transparent}
+.stepper{display:flex;align-items:center;gap:.1rem;color:var(--spice);font-weight:700}.stepper button{min-width:44px;padding:.2rem}
+.cart-dock{position:fixed;bottom:0;z-index:4;left:0;right:0;padding:.45rem max(.75rem,env(safe-area-inset-right)) calc(.5rem + env(safe-area-inset-bottom));background:linear-gradient(transparent,#faf7efd9 25%);pointer-events:none}
+.cart-dock button{pointer-events:auto;display:flex;align-items:center;gap:.65rem;width:min(100%,32rem);margin:auto;padding:.7rem 1rem;background:#262820;box-shadow:0 5px 22px #29271e33;color:#fff7e6;border-radius:13px;min-height:50px;text-align:left}
+.cart-dock small{color:#e1d5bd}.cart-dock strong{margin-left:auto}.bag{border:1px solid #dfc5a1;border-radius:4px;color:#dfc5a1;padding:0 .28rem}
+.credits{color:#615743;display:inline-block;padding:1.3rem 0}.checkout{max-width:40rem;margin:auto}.bill,.receipt{background:#fffdf7;border:1px solid var(--rule);border-top:4px solid var(--spice);border-radius:10px;padding:clamp(1rem,3vw,2rem);margin:1rem 0}.checkout h1{font:normal clamp(2.2rem,5vw,3.5rem)/1.1 var(--font-display);letter-spacing:-.05em}
+.cart-line{min-height:100px;display:flow-root}.cart-line .dish-photo{float:right;width:min(25%,6rem);border-radius:8px;margin-left:.5rem}.cart-line .photo-note{display:none}.checkout .controls button{min-width:44px}.receipt{text-align:center;padding:2rem 1rem}.receipt p strong{display:block;font-family:monospace}.seal{display:grid;place-items:center;margin:0 auto 1.2rem;width:3.5rem;height:3.5rem;border:1px solid #a24925;border-radius:50%;color:var(--spice);font-size:1.8rem}
+@media(max-width:999px){.dish-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:639px){.dish-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-tools:focus-within{position:relative}.guest:has(.search-field input:focus) .cart-dock{position:static;margin-top:1rem}.filters{scrollbar-width:none}}
+@media(max-width:349px){.dish-grid{grid-template-columns:1fr}.dish-photo{aspect-ratio:1.95}.menu-hero{min-height:96px}.section-title{margin:.65rem 0}}
+
+/* Keep prices and checkout totals easy to compare without clipping larger text. */
+.dish-actions b,.cart-dock strong{white-space:normal}.cart-dock strong,.bill p,.receipt p{font-variant-numeric:tabular-nums}.cart-dock button>span:not(.bag){min-width:0;overflow-wrap:anywhere}.section-title{gap:.5rem;flex-wrap:wrap}.checkout h1{overflow-wrap:anywhere}.search-field input{min-width:0}

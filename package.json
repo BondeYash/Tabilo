@@ -1,0 +1,35 @@
+{
+  "name": "tabilo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "packageManager": "npm@10.9.7",
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev -w @tabilo/api\" \"npm run dev -w @tabilo/web\"",
+    "setup": "prisma generate && prisma db push && node --env-file=.env --import tsx prisma/seed.ts",
+    "lint": "eslint apps packages prisma",
+    "typecheck": "tsc -p apps/api && tsc -p apps/web",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.5",
+    "@types/node": "22.19.1",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "concurrently": "9.2.1",
+    "eslint": "9.39.1",
+    "playwright-core": "1.57.0",
+    "prisma": "6.19.3",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.48.0"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "csv-parse": "6.1.0",
+    "qrcode": "1.5.4"
+  }
+}
