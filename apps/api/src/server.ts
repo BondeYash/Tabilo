@@ -4,6 +4,7 @@ import {digest,issue,valid} from './tokens.ts'
 import { orderRoute, sessionHash, sessionTag } from './orders.ts'
 import {createServer} from 'node:http'
 import {staffRoutes} from './staff.ts'
+import {operatorRoutes} from './operator.ts'
 const app=express()
 const server=createServer(app)
 const db=new PrismaClient()
@@ -28,8 +29,9 @@ app.get('/api/v1/menu',async(req,res)=>{
  const session=hash?await db.tableSession.findUnique({where:{hash},include:{table:true}}):null
  if(!session?.table.active || session.expires<=new Date()){res.sendStatus(404);return}
  const items=await db.menuItem.findMany({where:{tenantId:session.tenantId},orderBy:{sourceRow:'asc'},select:{sourceRow:true,category:true,english:true,gujarati:true,serving:true,available:true,pricePaise:true}})
- res.json({session:sessionTag(session.hash),table:session.tableLabel,items})
+ res.json({session:sessionTag(session.hash),table:session.tableLabel,items,demoImages:session.tenantId==='demo'})
 })
 const notify=staffRoutes(app,server,db,origin.origin)
+operatorRoutes(app,db,origin.origin)
 app.post('/api/v1/orders',orderRoute(db,origin.origin,notify))
 server.listen(4100,'127.0.0.1')

@@ -47,3 +47,10 @@ To supply the restaurant's own approved photo, save a landscape WebP as apps/web
 
 ## Typography
 Inter Variable handles interface text, prices, and Latin dish names. Noto Sans Gujarati Variable handles Gujarati and is also part of the input fallback stack. Both are self-hosted through pinned Fontsource packages under the SIL Open Font License. Georgia is reserved for display headings.
+
+## Operator console
+Open http://127.0.0.1:4310/operator. Tabilo operators sign in separately from kitchen staff. The operator can add restaurants and branches, create or edit guest menu dishes and prices, set availability, create or replace table QR codes, and create, reset, disable or re-enable branch-scoped kitchen accounts. QR replacement and table pause end the table's current guest sessions; existing orders are kept. Download a QR at creation time; the server retains only the hash, not the original link.
+
+On an existing pre-operator development database, apply the additive SQL once with `npx prisma db execute --schema prisma/schema.prisma --file prisma/operator-upgrade.sql`; then `npx prisma generate`. On a fresh database use the usual `npm run setup`. Bootstrap the local operator with `node --env-file=.env --import tsx prisma/operator-demo.ts`. The generated ID and password are in the owner-readable `.local/operator-login`; never commit or share that file. Real staff go to `/staff` and use the ID and password created for them; the old demo key option is available only with loopback configuration. Resets and deactivation end existing staff sessions. Give staff passwords directly, not in a group chat.
+
+The console is a local pilot, not a public SaaS deployment. The demonstration photos apply only to the demo restaurant. Billing, operator team management, production recovery, and an operator change log are not included. Run `node --env-file=.env tests/operator-smoke.mjs` against the local demo to verify onboarding and role boundaries with an isolated synthetic restaurant.

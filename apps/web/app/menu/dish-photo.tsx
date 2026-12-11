@@ -10,12 +10,12 @@ const samples:Record<number,string>={
  20:'mutton',27:'biryani',28:'biryani',29:'prawnrice',30:'prawn',32:'pomfret',
  35:'roti',36:'rotla',37:'puri'
 }
-export function DishPhoto({item,photos}:{item:MenuItem;photos:number[]}){
+export function DishPhoto({item,photos,showSamples}:{item:MenuItem;photos:number[];showSamples:boolean}){
  const [failed,setFailed]=useState<string[]>([])
  const root='/images/menu/'
  const actual=root+'dishes/'+item.sourceRow+'.webp'
- const sample=samples[item.sourceRow]?root+'samples/'+samples[item.sourceRow]+'.webp':null
- const src=photos.includes(item.sourceRow)&&!failed.includes(actual)?actual:sample&&!failed.includes(sample)?sample:null
+ const sample=showSamples&&samples[item.sourceRow]?root+'samples/'+samples[item.sourceRow]+'.webp':null
+ const src=showSamples&&photos.includes(item.sourceRow)&&!failed.includes(actual)?actual:sample&&!failed.includes(sample)?sample:null
  return <div className={'dish-photo'+(!src?' no-photo':'')}>
  {src?<Image fill sizes="(max-width:350px) 94vw,(max-width:639px) 46vw,(max-width:999px) 30vw,280px" src={src} alt="" onError={()=>setFailed(prev=>[...prev,src])}/>:<span className="plate" aria-hidden="true"/>}
  {src!==actual&&<span className="photo-note">{src?'Sample photo':'Photo forthcoming'}</span>}

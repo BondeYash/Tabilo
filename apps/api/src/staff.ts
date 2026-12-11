@@ -4,6 +4,7 @@ import {Server} from 'socket.io'
 import type {PrismaClient} from '@prisma/client'
 import {transitions} from '@tabilo/shared'
 import {issue,valid,digest} from './tokens.ts'
+import {checkPassword,loginLimiter,usernamePattern} from './accounts.ts'
 
 const path='/api/v1/staff'
 function tokenHash(header:string|undefined){
@@ -45,12 +46,30 @@ export function staffRoutes(app:Express,server:HttpServer,db:PrismaClient,origin
   if(req.method!=='GET'&&req.get('origin')!==origin){res.sendStatus(403);return}
   next()
  })
+ const allowLogin=loginLimiter()
  app.post(path+'/session',async(req,res)=>{
-  const key=req.body?.key
-  const member=valid(key)?await db.staffMember.findUnique({where:{keyHash:digest(key)}}):null
+  const {key,username,password}=req.body??{}
+  let member=null
+  if(typeof username==='string'&&usernamePattern.test(username)&&typeof password==='string'&&password.length<=128){
+   if(!allowLogin(req,res,username))return
+   const account=await db.staffMember.findUnique({where:{username}})
+   if(await checkPassword(password,account?.passwordHash))member=account
+  }else if(valid(key)&&['127.0.0.1','localhost','[::1]'].includes(new URL(origin).hostname)){
+   if(!allowLogin(req,res,'demo'))return
+   const demo=await db.staffMember.findUnique({where:{keyHash:digest(key)}})
+   if(demo?.username===null)member=demo
+  }
   if(!member?.active){res.sendStatus(401);return}
   const value=issue(),maxAge=8*3600000
-  await db.staffSession.create({data:{hash:digest(value),memberId:member.id,expires:new Date(Date.now()+maxAge)}})
+  const verified=member
+  const ok=await db.$transaction(async tx=>{
+   await tx.$queryRaw`SELECT "id" FROM "StaffMember" WHERE "id"=${verified.id} FOR UPDATE`
+   const current=await tx.staffMember.findUnique({where:{id:verified.id}})
+   if(!current?.active||current.passwordHash!==verified.passwordHash||current.keyHash!==verified.keyHash)return false
+   await tx.staffSession.create({data:{hash:digest(value),memberId:verified.id,expires:new Date(Date.now()+maxAge)}})
+   return true
+  })
+  if(!ok){res.sendStatus(401);return}
   res.cookie('tabilo_staff',value,{...cookieOptions,maxAge}).sendStatus(204)
  })
  app.use(path,async(req,res,next)=>{

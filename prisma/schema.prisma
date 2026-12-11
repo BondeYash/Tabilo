@@ -7,6 +7,7 @@ datasource db {
 }
 model Tenant {
   id String @id
+  name String @default("Restaurant")
   branches Branch[]
   items MenuItem[]
 }
@@ -77,6 +78,8 @@ model GuestOrder {
 model StaffMember {
   id String @id @default(uuid())
   keyHash String @unique
+  username String? @unique
+  passwordHash String?
   tenantId String
   branchId String
   active Boolean @default(true)
@@ -98,4 +101,17 @@ model OrderChange {
   reason String?
   createdAt DateTime @default(now())
   @@id([reference,version])
+}
+
+model OperatorAccount {
+  username String @id
+  passwordHash String
+  active Boolean @default(true)
+  sessions OperatorSession[]
+}
+model OperatorSession {
+  hash String @id
+  username String
+  account OperatorAccount @relation(fields:[username],references:[username],onDelete:Cascade)
+  expires DateTime
 }
